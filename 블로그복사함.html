@@ -1,0 +1,353 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>블로그 복사함 · 통인익스프레스 홍보마케팅</title>
+<style>
+  :root {
+    --bg: #faf7f2;
+    --panel: #ffffff;
+    --ink: #1f1d1a;
+    --muted: #6b665e;
+    --line: #e7e1d7;
+    --accent: #d9600f;
+    --accent-ink: #ffffff;
+    --accent-soft: #fdeee3;
+    --warn: #a14a00;
+    --warn-soft: #fff4d6;
+    --img-soft: #e9f1fb;
+    --img-ink: #1f4f86;
+    --ok: #1d7a46;
+    --radius: 10px;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #17161a;
+      --panel: #211f24;
+      --ink: #f1ede6;
+      --muted: #a39d93;
+      --line: #36333a;
+      --accent: #f07a2a;
+      --accent-ink: #1a1208;
+      --accent-soft: #3a2618;
+      --warn: #ffc56b;
+      --warn-soft: #3a2f16;
+      --img-soft: #1d2a3b;
+      --img-ink: #9cc3f0;
+      --ok: #5fd08e;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Noto Sans KR", "Malgun Gothic", sans-serif;
+    font-size: 15px;
+    line-height: 1.6;
+  }
+  header {
+    padding: 20px 28px 16px;
+    border-bottom: 1px solid var(--line);
+    background: var(--panel);
+  }
+  header h1 { margin: 0; font-size: 20px; letter-spacing: -0.01em; }
+  header p { margin: 4px 0 0; color: var(--muted); font-size: 13.5px; }
+  .layout {
+    display: grid;
+    grid-template-columns: 300px 1fr;
+    gap: 20px;
+    padding: 20px 28px 40px;
+    max-width: 1280px;
+    margin: 0 auto;
+  }
+  @media (max-width: 860px) {
+    .layout { grid-template-columns: 1fr; padding: 16px; }
+  }
+  .panel {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+  }
+  .list { padding: 8px; align-self: start; position: sticky; top: 16px; max-height: calc(100vh - 32px); overflow: auto; }
+  .list h2 { font-size: 13px; color: var(--muted); font-weight: 600; margin: 8px 10px 10px; }
+  .filters { display: flex; gap: 6px; margin: 0 8px 10px; }
+  .chip {
+    border: 1px solid var(--line); background: transparent; color: var(--muted);
+    padding: 4px 10px; border-radius: 999px; font-size: 12.5px; cursor: pointer;
+  }
+  .chip[aria-pressed="true"] { background: var(--accent-soft); color: var(--accent); border-color: transparent; font-weight: 600; }
+  .item {
+    display: block; width: 100%; text-align: left;
+    border: 0; background: transparent; color: inherit;
+    padding: 10px 12px; border-radius: 8px; cursor: pointer; font: inherit;
+  }
+  .item:hover { background: var(--bg); }
+  .item[aria-current="true"] { background: var(--accent-soft); }
+  .item .t { font-weight: 600; font-size: 14px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .item .m { color: var(--muted); font-size: 12.5px; margin-top: 2px; }
+  .badge {
+    display: inline-block; font-size: 11.5px; padding: 1px 7px; border-radius: 999px;
+    background: var(--bg); color: var(--muted); border: 1px solid var(--line); margin-right: 4px;
+  }
+  .badge.warn { background: var(--warn-soft); color: var(--warn); border-color: transparent; }
+  .detail { padding: 24px 28px; min-height: 60vh; }
+  .empty { color: var(--muted); padding: 40px 8px; text-align: center; }
+  .empty strong { color: var(--ink); display: block; font-size: 16px; margin-bottom: 6px; }
+  .meta-row { color: var(--muted); font-size: 13px; margin-bottom: 6px; }
+  .meta-row a { color: var(--accent); font-weight: 600; }
+  .title { font-size: 22px; font-weight: 700; margin: 0 0 14px; letter-spacing: -0.01em; }
+  .notice {
+    background: var(--warn-soft); color: var(--warn);
+    border-radius: 8px; padding: 10px 14px; font-size: 13.5px; margin-bottom: 14px;
+  }
+  .notice.ok { background: var(--accent-soft); color: var(--ok); }
+  .actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 16px; }
+  .btn {
+    border: 1px solid var(--line); background: var(--panel); color: var(--ink);
+    padding: 8px 14px; border-radius: 8px; font: inherit; font-size: 14px; cursor: pointer;
+  }
+  .btn:hover { border-color: var(--accent); }
+  .btn.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); font-weight: 600; }
+  .btn:focus-visible, .chip:focus-visible, .item:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  label.toggle { font-size: 13.5px; color: var(--muted); display: inline-flex; gap: 6px; align-items: center; margin-left: 4px; cursor: pointer; }
+  .body {
+    white-space: pre-wrap; word-break: keep-all; overflow-wrap: anywhere;
+    border: 1px solid var(--line); border-radius: 8px; padding: 20px 22px;
+    background: var(--bg); font-size: 15px; line-height: 1.85;
+  }
+  .ph-img { background: var(--img-soft); color: var(--img-ink); border-radius: 4px; padding: 1px 4px; }
+  .ph-fill { background: var(--warn-soft); color: var(--warn); border-radius: 4px; padding: 1px 4px; font-weight: 600; }
+  .side-info { margin-top: 20px; display: grid; gap: 14px; }
+  .side-info h3 { font-size: 14px; margin: 0 0 6px; }
+  .side-info ul { margin: 0; padding-left: 18px; }
+  .tags { display: flex; flex-wrap: wrap; gap: 6px; }
+  .tag { background: var(--bg); border: 1px solid var(--line); border-radius: 999px; padding: 2px 10px; font-size: 13px; }
+  .toast {
+    position: fixed; left: 50%; bottom: 28px; transform: translateX(-50%);
+    background: var(--ink); color: var(--panel); padding: 10px 18px; border-radius: 999px;
+    font-size: 14px; opacity: 0; transition: opacity .2s; pointer-events: none;
+  }
+  .toast.show { opacity: 1; }
+  .help { color: var(--muted); font-size: 13px; margin-top: 18px; border-top: 1px dashed var(--line); padding-top: 14px; }
+  .help ol { margin: 6px 0 0; padding-left: 18px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>블로그 복사함</h1>
+  <p>Claude가 쓴 블로그 글이 자동으로 쌓여요. 글을 고르고 버튼을 누르면 네이버 블로그에 바로 붙여넣을 수 있어요.</p>
+</header>
+
+<div class="layout">
+  <nav class="panel list" aria-label="블로그 글 목록">
+    <h2>글 목록 <span id="count"></span></h2>
+    <div class="filters" role="group" aria-label="글 종류">
+      <button class="chip" data-filter="all" aria-pressed="true">전체</button>
+      <button class="chip" data-filter="naver" aria-pressed="false">네이버용</button>
+      <button class="chip" data-filter="homepage" aria-pressed="false">홈페이지용</button>
+    </div>
+    <div id="list"></div>
+  </nav>
+
+  <main class="panel detail" id="detail" aria-live="polite"></main>
+</div>
+
+<div class="toast" id="toast" role="status"></div>
+
+<script src="블로그글/posts.js"></script>
+<script>
+(function () {
+  var posts = (window.BLOG_POSTS || []).slice().sort(function (a, b) {
+    return (b.date || "").localeCompare(a.date || "");
+  });
+  var filter = "all";
+  var current = null;
+
+  var IMG_RE = /\[이미지[^\]]*\]/g;
+  var FILL_RE = /\[(여기에 입력|내 경험 입력|확인 필요|연락처 확인 필요)[^\]]*\]/g;
+
+  function esc(s) {
+    return String(s == null ? "" : s)
+      .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  function countMatches(text, re) {
+    var m = String(text || "").match(re);
+    return m ? m.length : 0;
+  }
+
+  // 본문 글자 수: 이미지 칸, 입력칸 줄을 빼고 공백 포함으로 세어요. 줄바꿈은 세지 않아요.
+  function bodyLength(text) {
+    var lines = String(text || "").split("\n").filter(function (line) {
+      var t = line.trim();
+      return !(t.indexOf("[이미지") === 0 || t.indexOf("[여기에 입력") === 0 || t.indexOf("[내 경험 입력") === 0);
+    });
+    return lines.join("").length;
+  }
+
+  function stripPlaceholderLines(text) {
+    return String(text || "").split("\n").filter(function (line) {
+      var t = line.trim();
+      return t.indexOf("[이미지") !== 0 && t.indexOf('class="image-slot"') === -1;
+    }).join("\n").replace(/\n{3,}/g, "\n\n");
+  }
+
+  function highlight(text) {
+    return esc(text)
+      .replace(IMG_RE, function (m) { return '<span class="ph-img">' + m + "</span>"; })
+      .replace(FILL_RE, function (m) { return '<span class="ph-fill">' + m + "</span>"; });
+  }
+
+  function typeLabel(t) { return t === "homepage" ? "홈페이지용" : "네이버용"; }
+
+  function toast(msg) {
+    var el = document.getElementById("toast");
+    el.textContent = msg;
+    el.classList.add("show");
+    clearTimeout(toast._t);
+    toast._t = setTimeout(function () { el.classList.remove("show"); }, 1800);
+  }
+
+  function copyText(text, label) {
+    function fallback() {
+      var ta = document.createElement("textarea");
+      ta.value = text;
+      ta.setAttribute("readonly", "");
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      var ok = false;
+      try { ok = document.execCommand("copy"); } catch (e) {}
+      document.body.removeChild(ta);
+      toast(ok ? label + " 복사했어요" : "복사하지 못했어요. 본문을 직접 드래그해서 복사해 주세요.");
+    }
+    if (navigator.clipboard && window.isSecureContext) {
+      navigator.clipboard.writeText(text).then(function () { toast(label + " 복사했어요"); }, fallback);
+    } else {
+      fallback();
+    }
+  }
+
+  function renderList() {
+    var listEl = document.getElementById("list");
+    var shown = posts.filter(function (p) { return filter === "all" || (p.type || "naver") === filter; });
+    document.getElementById("count").textContent = "(" + shown.length + ")";
+    if (!shown.length) {
+      listEl.innerHTML = '<p class="empty" style="padding:20px 8px">아직 글이 없어요.</p>';
+      return;
+    }
+    listEl.innerHTML = shown.map(function (p) {
+      var idx = posts.indexOf(p);
+      var fills = countMatches(p.body, FILL_RE);
+      return '<button class="item" data-idx="' + idx + '"' + (current === idx ? ' aria-current="true"' : "") + ">" +
+        '<div class="t">' + esc(p.title || p.keyword) + "</div>" +
+        '<div class="m"><span class="badge">' + typeLabel(p.type) + "</span>" +
+        (fills ? '<span class="badge warn">입력칸 ' + fills + "</span>" : "") +
+        esc(p.date || "") + "</div></button>";
+    }).join("");
+  }
+
+  function renderDetail() {
+    var el = document.getElementById("detail");
+    if (current === null || !posts[current]) {
+      el.innerHTML =
+        '<div class="empty"><strong>' + (posts.length ? "왼쪽에서 글을 골라 주세요" : "아직 쌓인 글이 없어요") + "</strong>" +
+        (posts.length ? "" : "Claude에게 \"블로그 써줘\"라고 하면 글이 저장되면서 여기에 자동으로 나타나요.") + "</div>" + helpHTML();
+      return;
+    }
+    var p = posts[current];
+    var fills = countMatches(p.body, FILL_RE);
+    var imgs = countMatches(p.body, IMG_RE);
+    var len = bodyLength(p.body);
+
+    var html = "";
+    html += '<div class="meta-row"><span class="badge">' + typeLabel(p.type) + "</span>" + esc(p.date || "") +
+      " · 키워드: " + esc(p.keyword || "-") + " · 본문 약 " + len.toLocaleString() + "자" +
+      (p.file ? " · 파일: " + esc(p.file) : "") +
+      (p.file && /\.html$/i.test(p.file) ? ' · <a href="' + esc(encodeURI(p.file)) + '" target="_blank" rel="noopener">페이지 미리보기</a>' : "") +
+      "</div>";
+    html += '<h2 class="title">' + esc(p.title) + "</h2>";
+
+    if (fills) {
+      html += '<div class="notice">채워야 할 입력칸이 ' + fills + "곳 있어요. 노란색으로 표시된 부분을 실제 정보로 바꾼 뒤 발행해 주세요.</div>";
+    } else {
+      html += '<div class="notice ok">채워야 할 입력칸이 없어요.</div>';
+    }
+
+    html += '<div class="actions">' +
+      '<button class="btn primary" data-copy="body">' + (p.type === "homepage" ? "본문 HTML 코드 복사" : "본문 복사") + "</button>" +
+      '<button class="btn" data-copy="title">제목 복사</button>' +
+      (p.tags && p.tags.length ? '<button class="btn" data-copy="tags">태그 복사</button>' : "") +
+      '<button class="btn" data-copy="all">제목+본문 복사</button>' +
+      (imgs ? '<label class="toggle"><input type="checkbox" id="noImg"> 이미지 칸(' + imgs + "곳) 빼고 복사</label>" : "") +
+      "</div>";
+
+    html += '<div class="body">' + highlight(p.body) + "</div>";
+
+    var side = "";
+    if (p.titleCandidates && p.titleCandidates.length) {
+      side += "<div><h3>제목 후보</h3><ul>" + p.titleCandidates.map(function (t) { return "<li>" + esc(t) + "</li>"; }).join("") + "</ul></div>";
+    }
+    if (p.tags && p.tags.length) {
+      side += '<div><h3>태그</h3><div class="tags">' + p.tags.map(function (t) { return '<span class="tag">#' + esc(t) + "</span>"; }).join("") + "</div></div>";
+    }
+    if (p.meta) side += "<div><h3>메타 디스크립션</h3><p style=\"margin:0\">" + esc(p.meta) + "</p></div>";
+    if (p.slugs && p.slugs.length) {
+      side += "<div><h3>URL 슬러그</h3><ul>" + p.slugs.map(function (t) { return "<li>" + esc(t) + "</li>"; }).join("") + "</ul></div>";
+    }
+    if (side) html += '<div class="side-info">' + side + "</div>";
+    html += helpHTML();
+    el.innerHTML = html;
+  }
+
+  function helpHTML() {
+    return '<div class="help"><strong>네이버 블로그에 붙여넣는 순서</strong><ol>' +
+      "<li>글을 고르고 <b>제목 복사</b> → 네이버 글쓰기 제목 칸에 붙여넣기</li>" +
+      "<li><b>본문 복사</b> → 본문 칸에 붙여넣기 (기호 없이 써 두어서 형식이 깨지지 않아요)</li>" +
+      "<li>파란색 [이미지 N] 자리에 사진을 넣고, 그 줄은 지워 주세요. 고객 집 주소나 얼굴이 보이는 사진은 쓰지 마세요.</li>" +
+      "<li>노란색 입력칸을 실제 정보로 바꾸거나 지운 뒤 발행해 주세요.</li>" +
+      "<li><b>태그 복사</b> → 태그 칸에 붙여넣기</li></ol>" +
+      '<p style="margin:8px 0 0">홈페이지용 글은 .html 파일로 저장돼요. <b>페이지 미리보기</b>로 모양을 확인하고, <b>본문 HTML 코드 복사</b>로 홈페이지에 넣을 코드를 복사할 수 있어요.</p></div>';
+  }
+
+  document.addEventListener("click", function (e) {
+    var item = e.target.closest(".item");
+    if (item) {
+      current = Number(item.getAttribute("data-idx"));
+      renderList();
+      renderDetail();
+      return;
+    }
+    var chip = e.target.closest(".chip");
+    if (chip) {
+      filter = chip.getAttribute("data-filter");
+      document.querySelectorAll(".chip").forEach(function (c) {
+        c.setAttribute("aria-pressed", c === chip ? "true" : "false");
+      });
+      renderList();
+      return;
+    }
+    var btn = e.target.closest("[data-copy]");
+    if (btn && current !== null) {
+      var p = posts[current];
+      var noImg = document.getElementById("noImg");
+      var body = noImg && noImg.checked ? stripPlaceholderLines(p.body) : p.body;
+      var kind = btn.getAttribute("data-copy");
+      if (kind === "body") copyText(body, "본문을");
+      else if (kind === "title") copyText(p.title || "", "제목을");
+      else if (kind === "tags") copyText((p.tags || []).map(function (t) { return "#" + t; }).join(" "), "태그를");
+      else if (kind === "all") copyText((p.title || "") + "\n\n" + body, "제목과 본문을");
+    }
+  });
+
+  if (posts.length) current = 0;
+  renderList();
+  renderDetail();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,5 @@
+# Netlify 배포 설정
+# 배포할 때마다 node build_site.js 를 실행해서 dist 폴더를 만들고, dist를 공개해요.
+[build]
+  command = "node build_site.js"
+  publish = "dist"
