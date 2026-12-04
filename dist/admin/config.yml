@@ -1,0 +1,40 @@
+# 소식 글쓰기 화면(Sveltia CMS) 설정
+# 3회차에 GitHub 저장소를 만든 뒤 아래 repo 값을 "내아이디/저장소이름"으로 바꿔 주세요.
+# 예) repo: tongin-marketing/tongin-storage-page
+
+backend:
+  name: github
+  repo: JessicaJeon/nutcracker
+  branch: main
+
+# 글에 넣는 사진이 저장되는 곳 (homepage/images/news 폴더)
+media_folder: "images/news"
+public_folder: "/images/news"
+
+# 관리자 화면 표시 언어
+locale: ko
+
+collections:
+  - name: posts
+    label: 소식
+    label_singular: 소식 글
+    folder: content/posts        # 글 하나 = .md 파일 하나
+    create: true
+    extension: md
+    format: frontmatter
+    slug: "{{year}}-{{month}}-{{day}}-{{slug}}"
+    sortable_fields: [date, title]
+    summary: "{{date}} · {{title}}"
+    fields:
+      - { label: 제목, name: title, widget: string }
+      - { label: 작성일, name: date, widget: datetime, time_format: false, format: "YYYY-MM-DD", picker_utc: true }
+      # 분류(채널): build_site.js의 CATEGORIES와 똑같이 맞춰 주세요
+      - label: 분류
+        name: category
+        widget: select
+        options: [공지사항, 이사준비, 보관이사 정보, 현장 소식, 고객 이야기, 이벤트, 언론보도]
+        default: 공지사항
+      - { label: 요약 (80자 이내), name: summary, widget: text, required: false }
+      - { label: 대표이미지, name: image, widget: image, required: false }
+      - { label: "임시저장 (체크하면 웹페이지에 안 보여요)", name: draft, widget: boolean, default: false }
+      - { label: 본문, name: body, widget: markdown }
